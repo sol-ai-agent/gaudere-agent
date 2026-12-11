@@ -108,6 +108,32 @@ is not a signing system, dependency resolver or deployment authorizer.
 Do not place raw state, credentials or sensitive filesystem paths into
 published evidence.
 
+## M2 source-pair preflight (offline, no repository modification)
+
+Before any Fedora build, select explicit 40-hex commit SHAs for the Core and
+Agent clones and confirm a **clean**, exact source pair using:
+
+```sh
+python3 scripts/m2-source-pair-preflight.py \
+  --core /path/to/clean/forgejo-core-clone \
+  --agent /path/to/clean/forgejo-agent-clone \
+  --core-sha <verified-core-commit-sha> \
+  --agent-sha <verified-agent-commit-sha>
+python3 tests/m2-source-pair-preflight-test.py
+```
+
+This preflight fails if an Agent's version-controlled `gaudere.ref` differs
+from the selected Core SHA. **Known 11/12 source discrepancy:**
+`gaudere.ref=1316cf68db93e4c91a7bd79fbd289b8f382f8659` while the
+Forgejo Core main SHA is
+`19eae2a06ce14a2045efb809ff525092315bcfbc`. The current pair must
+not be silently promoted. Decide and test the compatible Core SHA and then
+review any change to the Agent's reference in a normal source commit.
+The report explicitly marks Forgejo remote verification, runtime tests and
+production deployment as **not proven**. Compare remotes/SHAs through an
+authenticated, pinned SSH channel separately; do not assume matching local
+files are identical to Forgejo canonical main.
+
 ## Open L04/L07 acceptance gaps
 
 - Max/Dev: effective Fedora release, host UID/rootful and rootless units,

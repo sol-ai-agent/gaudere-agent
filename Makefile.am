@@ -1,4 +1,4 @@
 ACLOCAL_AMFLAGS = -I m4
 SUBDIRS = src tests
 
-EXTRA_DIST = LICENSE docs/BOUNDARIES.md docs/fedora-vm-build-contract-v1.md scripts/fedora-runtime-abi-preflight.py
+EXTRA_DIST = LICENSE docs/BOUNDARIES.md docs/fedora-vm-build-contract-v1.md scripts/fedora-runtime-abi-preflight.py scripts/m2-source-pair-preflight.py
