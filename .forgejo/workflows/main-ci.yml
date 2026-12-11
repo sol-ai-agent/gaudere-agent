@@ -1,0 +1,36 @@
+# SOURCE-ONLY DRAFT for Max/Sol review: DO NOT PUSH OR ENABLE before M4 GO.
+# This is a lightweight offline first gate; it is NOT the full Agent build.
+# The label must be approved against the real trusted local runner inventory.
+name: Gaudere Agent - Fedora main source preflights
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  source-preflight:
+    if: forgejo.ref == 'refs/heads/main'
+    runs-on: gaudere-fedora45
+    timeout-minutes: 20
+    container:
+      image: registry.fedoraproject.org/fedora:45
+    steps:
+      - name: Install isolated Fedora preflight prerequisites
+        run: |
+          set -eu
+          dnf -y install binutils gcc gcc-c++ git nodejs python3
+
+      - name: Checkout Agent commit without persistent credentials
+        uses: https://data.forgejo.org/actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Test build provenance and ELF inspection tools
+        run: |
+          set -eu
+          test "$FORGEJO_REF" = refs/heads/main
+          python3 tests/m2-source-pair-preflight-test.py
+          python3 tests/fedora-runtime-abi-preflight-test.py
+          sh -n scripts/run-fedora44-build.sh
+          sh -n scripts/fedora44-build-inside.sh
