@@ -123,12 +123,16 @@ python3 tests/m2-source-pair-preflight-test.py
 ```
 
 This preflight fails if an Agent's version-controlled `gaudere.ref` differs
-from the selected Core SHA. **Known 11/12 source discrepancy:**
-`gaudere.ref=1316cf68db93e4c91a7bd79fbd289b8f382f8659` while the
-Forgejo Core main SHA is
-`19eae2a06ce14a2045efb809ff525092315bcfbc`. The current pair must
-not be silently promoted. Decide and test the compatible Core SHA and then
-review any change to the Agent's reference in a normal source commit.
+from the selected Core SHA. On 11 December 2026 the Agent originally pinned
+Core `1316cf68db93e4c91a7bd79fbd289b8f382f8659`, which predates the
+`TaskInsertResult` / `insert_if_absent` interface used by the current Agent
+unit-test doubles. The pinned source reference was therefore updated, in a
+separate source-only change, to the verified Forgejo Core main commit
+`19eae2a06ce14a2045efb809ff525092315bcfbc`.
+This change is necessary for source compatibility but **does not** by itself
+prove full compilation, Fedora ABI compatibility or deployment readiness.
+Qualify the complete pinned pair inside the isolated Fedora builder before
+any promotion.
 The report explicitly marks Forgejo remote verification, runtime tests and
 production deployment as **not proven**. Compare remotes/SHAs through an
 authenticated, pinned SSH channel separately; do not assume matching local
