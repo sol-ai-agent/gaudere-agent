@@ -44,8 +44,10 @@ check_PROGRAMS = \
 	wake_intent_adversarial_test \
 	wake_status_test \
 	work_controller_test
-TESTS = smoke.sh image_provenance_validator_test.sh schema_v4_provenance_integration_test.sh schema_v4_staged_deployment_test.sh $(check_PROGRAMS)
+TESTS = fedora-runtime-abi-preflight-test.sh smoke.sh image_provenance_validator_test.sh schema_v4_provenance_integration_test.sh schema_v4_staged_deployment_test.sh $(check_PROGRAMS)
 EXTRA_DIST = \
+	fedora-runtime-abi-preflight-test.py \
+	fedora-runtime-abi-preflight-test.sh \
 	first_production_reflection_validator_test.sh \
 	image_provenance_validator_test.sh \
 	schema_v4_provenance_integration_test.sh \
