@@ -1,6 +1,7 @@
 #ifndef GAUDERE_AGENT_TESTS_LOCAL_GOOSE_DIALOGUE_RESPONDER_RETRY_FIXTURE_HPP
 #define GAUDERE_AGENT_TESTS_LOCAL_GOOSE_DIALOGUE_RESPONDER_RETRY_FIXTURE_HPP
 
+#include <gaudere/work/TaskSubmissionIdentity.hpp>
 #include "LocalGooseDialogueCompletionFeed.hpp"
 #include "LocalGooseDialogueResponder.hpp"
 #include "LocalGooseDialogueResponderAuthority.hpp"
@@ -108,6 +109,22 @@ public:
     }
 
     [[nodiscard]] bool has_active() const override { return false; }
+
+    [[nodiscard]] gaudere::work::TaskInsertResult insert_if_absent(
+        const gaudere::work::Task& task) override
+    {
+        const auto by_id = find(task.id);
+        const auto by_key = find_by_idempotency_key(task.idempotency_key);
+        if (by_id || by_key) {
+            if (by_id && by_key && by_id->id == by_key->id
+                && gaudere::work::same_task_submission_definition(*by_id, task)) {
+                return gaudere::work::TaskInsertResult::duplicate;
+            }
+            return gaudere::work::TaskInsertResult::conflict;
+        }
+        save(task); // In-memory single-thread test double; no durable DB.
+        return gaudere::work::TaskInsertResult::inserted;
+    }
 
     void save(const gaudere::work::Task& task) override
     {
