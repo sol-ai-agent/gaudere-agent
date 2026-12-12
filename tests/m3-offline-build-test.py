@@ -87,7 +87,10 @@ class BuildFromSnapshotTest(unittest.TestCase):
     def invoke(self, *additional):
         return subprocess.run(
             [sys.executable, str(SCRIPT), "--snapshot-dir", str(self.snapshot),
-             "--work-dir", str(self.work), *additional],
+             "--work-dir", str(self.work),
+             "--expected-core-sha", self.core_sha,
+             "--expected-agent-sha", self.agent_sha,
+             *additional],
             capture_output=True, text=True, timeout=30, check=False)
 
     def test_preflight_succeeds_and_does_not_write(self):
@@ -116,6 +119,10 @@ class BuildFromSnapshotTest(unittest.TestCase):
         self.make_tar("agent", "src/agent.cpp", b"int x = 1;", self.agent_sha)
         self.make_tar_with_agent_pin("d" * 40)
         self.save_manifest()
+        self.assertNotEqual(self.invoke().returncode, 0)
+
+    def test_rejects_other_agent_revision_even_with_valid_archives(self):
+        self.agent_sha = "d" * 40  # caller expects a different Forgejo commit
         self.assertNotEqual(self.invoke().returncode, 0)
 
     def test_rejects_mismatched_pin(self):

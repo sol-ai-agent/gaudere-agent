@@ -50,13 +50,15 @@ Depuis l'intérieur du conteneur préparé, sans déclencher le build :
 ```sh
 python3 scripts/m3-offline-build.py \
   --snapshot-dir /workspace/snapshots \
-  --work-dir /workspace/build
+  --work-dir /workspace/build \
+  --expected-core-sha <SHA-Core-Forgejo-40-hex> \
+  --expected-agent-sha <SHA-Agent-branche-Forgejo-40-hex>
 ```
 
 La sortie indique `M3_SOURCE_PREFLIGHT_PASS_NO_BUILD` ou un refus. Le
 prévol valide le schéma de manifeste, la taille et SHA256 de chaque archive,
-le nombre de fichiers, l'absence de liens, doublons et traversées, le SHA
-Git du Core et le `gaudere.ref` inclus dans **l'archive Agent**. Il
+le nombre de fichiers, l'absence de liens, doublons et traversées, les
+DEUX SHA attendus (Core et Agent) fournis indépendamment, le SHA Git du Core et le `gaudere.ref` inclus dans **l'archive Agent**. Il
 n'attribue **aucune** approbation de publication, de build ou de runtime.
 
 ## Première compilation : commande conditionnelle
@@ -69,6 +71,8 @@ du script :
 python3 scripts/m3-offline-build.py \
   --snapshot-dir /workspace/snapshots \
   --work-dir /workspace/build \
+  --expected-core-sha <SHA-Core-Forgejo-40-hex> \
+  --expected-agent-sha <SHA-Agent-branche-Forgejo-40-hex> \
   --run \
   --image-digest sha256:<64-caractères-hex-du-digest-effectif>
 ```
@@ -101,7 +105,7 @@ du préfixe permet à l'Agent de compiler contre le Core testé.
 PYTHONDONTWRITEBYTECODE=1 python3 tests/m3-offline-build-test.py
 ```
 
-14 cas synthétiques couvrent les empreintes, la forme des manifestes,
+15 cas synthétiques couvrent les empreintes, la forme des manifestes,
 les liens/traversées/entrées dupliquées, le pin embarqué, le dossier de
 sortie vide, la séparation des répertoires et le refus du mode `--run`
 sans digest. Ces tests n'exécutent pas `autoconf`, `make`, Podman ou

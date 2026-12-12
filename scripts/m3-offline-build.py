@@ -180,6 +180,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--snapshot-dir", type=Path, required=True)
     parser.add_argument("--work-dir", type=Path, required=True)
+    parser.add_argument("--expected-core-sha", required=True)
+    parser.add_argument("--expected-agent-sha", required=True)
     parser.add_argument("--run", action="store_true",
                         help="actually compile in the prepared isolated container")
     parser.add_argument("--image-digest", default="",
@@ -194,6 +196,12 @@ def main() -> int:
         if snapshots == work or work.is_relative_to(snapshots) or snapshots.is_relative_to(work):
             fail("source snapshots and build output cannot overlap")
         manifest = verify_snapshot(snapshots)
+        for label, expected in (("core", args.expected_core_sha),
+                                ("agent", args.expected_agent_sha)):
+            if not HEX40.fullmatch(expected):
+                fail("expected Git revision must be full lowercase SHA1")
+            if manifest["sources"][label]["commit"] != expected:
+                fail("source snapshot revision differs from approved build pair")
         if any(work.iterdir()):
             fail("build directory must be empty")
         if not args.run:
