@@ -138,6 +138,41 @@ production deployment as **not proven**. Compare remotes/SHAs through an
 authenticated, pinned SSH channel separately; do not assume matching local
 files are identical to Forgejo canonical main.
 
+## M2 deterministic tracked-source snapshot (offline, optional)
+
+When Max has installed the approved source directories on the VM, produce a
+repeatable **private** pair of tracked Git archives for an isolated build.
+Neither repository should be exported from a working tree with changes:
+
+```sh
+# Run as the unprivileged source/build owner, never as root.
+# output-dir must already exist and be EMPTY, on the approved build-work LV.
+python3 scripts/m2-source-snapshot.py \
+  --core /approved/path/to/clean-core-clone \
+  --agent /approved/path/to/clean-agent-clone \
+  --core-sha <verified-full-40-character-core-sha> \
+  --agent-sha <verified-full-40-character-agent-sha> \
+  --output-dir /approved/build-work/empty-snapshot-directory
+python3 tests/m2-source-snapshot-test.py
+```
+
+This exporter invokes the existing M2 pair preflight and **refuses** a dirty
+checkout, mismatched SHA or Agent `gaudere.ref`, tracked symlinks/submodules,
+non-empty destination, or a destination under either source checkout. It
+writes only tracked Git objects (`git archive`) into private source tarballs;
+ignored/untracked local state is never included. SHA-256, Git commit/tree SHA,
+source file counts and archive sizes are placed in
+`source-snapshot.json`. Git archive is deterministic for the same commit;
+the manifest is written last as a completion marker.
+
+**Security limits:** the output contains full private source code and MUST
+stay on approved restricted storage; it is **not sanitized for OVH or Drive**.
+The exporter does not verify remote Forgejo provenance, OCI image identity,
+Fedora test results, runtime ABI or deployment authorization: all of these
+flags are set to `false`. Before use, verify commits against canonical
+Forgejo independently using SSH host-key pinning and account-specific
+permissions. The M2 export is not a CI or release approval.
+
 ## Open L04/L07 acceptance gaps
 
 - Max/Dev: effective Fedora release, host UID/rootful and rootless units,

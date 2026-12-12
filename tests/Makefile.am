@@ -44,8 +44,10 @@ check_PROGRAMS = \
 	wake_intent_adversarial_test \
 	wake_status_test \
 	work_controller_test
-TESTS = fedora-target-build-contract-test.sh m2-source-pair-preflight-test.sh fedora-runtime-abi-preflight-test.sh smoke.sh image_provenance_validator_test.sh schema_v4_provenance_integration_test.sh schema_v4_staged_deployment_test.sh $(check_PROGRAMS)
+TESTS = m2-source-snapshot-test.sh fedora-target-build-contract-test.sh m2-source-pair-preflight-test.sh fedora-runtime-abi-preflight-test.sh smoke.sh image_provenance_validator_test.sh schema_v4_provenance_integration_test.sh schema_v4_staged_deployment_test.sh $(check_PROGRAMS)
 EXTRA_DIST = \
+	m2-source-snapshot-test.py \
+	m2-source-snapshot-test.sh \
 	fedora-target-build-contract-test.py \
 	fedora-target-build-contract-test.sh \
 	fedora-runtime-abi-preflight-test.py \
