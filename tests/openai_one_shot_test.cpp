@@ -121,14 +121,30 @@ void test_terminal_duplicate_is_not_executed_again()
 
     Harness replacement(database.path);
     run_openai_once(replacement.runtime, replacement.store, replacement.controller,
-                    "same-id", "different proposed input");
+                    "same-id", "first input");
     const auto task = replacement.store.find("same-id");
     expect(replacement.handler.calls == 0,
-           "terminal duplicate is reported without executing handler again");
+           "exact terminal replay never executes the handler again");
     expect(task && task->result
                && task->result->failure_code == "synthetic_rejection"
                && task->input == "first input",
            "duplicate preserves the original durable task definition and result");
+
+    Harness conflicting_reader(database.path);
+    bool mismatch_rejected = false;
+    try {
+        run_openai_once(conflicting_reader.runtime, conflicting_reader.store,
+                        conflicting_reader.controller,
+                        "same-id", "different proposed input");
+    } catch (const std::runtime_error&) {
+        mismatch_rejected = true;
+    }
+    const auto after = conflicting_reader.store.find("same-id");
+    expect(mismatch_rejected && conflicting_reader.handler.calls == 0,
+           "different payload for same terminal id is rejected without execution");
+    expect(after && after->input == "first input" && after->result
+               && after->result->failure_code == "synthetic_rejection",
+           "conflicting replay cannot replace the original result");
 }
 
 } // namespace

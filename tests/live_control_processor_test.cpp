@@ -918,10 +918,18 @@ void test_duplicate_preserves_original_definition()
     const auto reply = second->wait();
     const auto task = harness.store.find("same");
 
-    expect(reply.ok && processed.work_may_be_pending,
-           "duplicate pending command is acknowledged and re-wakes dispatcher");
+    expect(!reply.ok && reply.code == 4 && !processed.work_may_be_pending,
+           "different payload for the same task id is rejected without dispatch");
     expect(task && task->input == "first",
-           "durable idempotency preserves original task definition");
+           "rejected reuse preserves the immutable original task definition");
+
+    auto same = harness.mailbox.submit(
+        LiveControlCommand{LiveControlOperation::submit_echo,
+                           "same", "first"});
+    const auto exact = harness.processor.process(harness.mailbox);
+    const auto same_reply = same->wait();
+    expect(same_reply.ok && exact.work_may_be_pending,
+           "exact pending replay is acknowledged and re-wakes dispatcher");
 }
 
 void test_local_goose_stimulus_requires_explicit_capability()

@@ -87,10 +87,16 @@ grep -q '^status=cancelled$' "$temporary_directory/openai-cancel"
 grep -q "gaudere-agent: echo result: hello gaudere" "$temporary_directory/echo-output"
 grep -q "gaudere-agent: safe" "$temporary_directory/echo-output"
 
-# Reusing the same durable id is idempotent even when the proposed input changes.
-"$agent" --state "$state" --echo smoke-echo "different input" >"$temporary_directory/echo-repeat" 2>&1
+# Only an EXACT replay is idempotent. A different definition with the same
+# durable id is a conflict, and must never mutate the terminal task/result.
+"$agent" --state "$state" --echo smoke-echo "hello gaudere" >"$temporary_directory/echo-repeat" 2>&1
 grep -q "gaudere-agent: echo result: hello gaudere" "$temporary_directory/echo-repeat"
 grep -q "gaudere-agent: safe" "$temporary_directory/echo-repeat"
+if "$agent" --state "$state" --echo smoke-echo "different input" >"$temporary_directory/echo-conflict" 2>&1; then
+    echo "conflicting durable echo unexpectedly succeeded" >&2
+    exit 1
+fi
+grep -q 'local.echo submission rejected' "$temporary_directory/echo-conflict"
 
 "$agent" --state "$state" --task smoke-echo >"$temporary_directory/task-report" 2>&1
 grep -q '^status=succeeded$' "$temporary_directory/task-report"

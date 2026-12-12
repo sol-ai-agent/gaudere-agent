@@ -355,14 +355,22 @@ void test_source_drift_and_task_conflicts_fail_closed()
         create_fired_wake(fixture, "wake-source-drift");
         auto source = *fixture.tasks.find("wake-source-drift");
         source.kind = "local.echo";
-        fixture.tasks.save(source);
+        bool mutation_rejected = false;
+        try {
+            fixture.tasks.save(source);
+        } catch (const std::runtime_error&) {
+            mutation_rejected = true;
+        }
+        const auto persisted = fixture.tasks.find("wake-source-drift");
+        expect(mutation_rejected && persisted
+                   && persisted->kind == bounded_reflection_task_kind,
+               "source drift after firing is rejected by immutable TaskStore");
 
         ResumeAfterWake resume(fixture.tasks, fixture.wakes,
                                fixture.work_runtime, true);
         expect(resume.claim("wake-source-drift").result
-                   == ResumeAfterWakeClaimResult::ineligible
-                   && !fixture.tasks.find(resume_id("wake-source-drift")),
-               "source drift after firing fails closed without a claim");
+                   == ResumeAfterWakeClaimResult::accepted,
+               "unmodified fired source remains eligible for exactly one claim");
     }
 
     {
