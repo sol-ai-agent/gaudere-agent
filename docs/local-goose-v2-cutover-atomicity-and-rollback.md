@@ -157,3 +157,38 @@ the future runner's lease and retry semantics need their own validation.
 
 The phase simulator is not a replacement for steps 2–4 and must not be
 linked into a production migration path without them.
+
+
+## Source-only replay and epoch regression matrix (12 Dec 2026)
+
+The pure CAS/epoch/receipt state transition functions in
+`LocalGooseV2CutoverTransition.cpp` are linked separately from candidate
+creation, which still lives in `LocalGooseV2CutoverModel.cpp`. The two
+translation units are linked together by the existing
+`local_goose_v2_cutover_model_test` Automake target, preserving the
+candidate and transition contract.
+
+`local_goose_v2_cutover_transition_matrix_test.cpp` builds directly with
+C++17 and only the Core Task headers (no JSON, network, SQLite, provider,
+TaskStore, B10, or production state). It enumerates **9,450 input cases**
+across nine valid records, five events, expected revisions, owner epoch
+variants, and exact/incorrect/partial publish receipts. Explicit regression
+cases cover crash replay of a committed fence/publish, stale epoch, wrong
+receipt, double publication, attempts to abort after freeze, terminal
+re-entry, malformed records and overflowing fence epochs. The test asserts
+that an accepted transition retains the candidate/Task identities and
+increments revision once; a duplicate returns the exact same record; a
+rejected operation never produces a replacement record.
+
+This matrix establishes a **pure-function behavioral invariant** only: it
+cannot prove that any V1 writer actually consults the fence, that a SQLite
+transaction committed, that the owner epoch is globally monotonic, that a
+TaskStore publish receipt is durable, or that power-loss recovery is safe.
+Those require a real V1 sidecar transaction, process-level crash-injection,
+stateful backup/restore, and a separate operator GO before any production
+promotion. In particular **do not** infer permission to migrate from a
+valid simulation record or passing matrix tests.
+
+Run without Fedora VM/Podman (from repository root, against a compatible Core
+header checkout) via an ordinary out-of-tree C++17 compile, or include this
+check through `make check` once the full Agent dependencies are present.

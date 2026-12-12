@@ -24,6 +24,7 @@ check_PROGRAMS = \
 	local_goose_cycle_v2_test \
 	local_goose_v2_bridge_proof_test \
 	local_goose_v2_cutover_model_test \
+	local_goose_v2_cutover_transition_matrix_test \
 	local_goose_cycle_memory_test \
 	local_goose_cycle_stimulus_service_test \
 	local_goose_cycle_stimulus_store_test \
@@ -688,6 +689,7 @@ local_goose_v2_bridge_proof_test_LDADD = $(GAUDERE_LIBS) $(JSON_LIBS) -lsqlite3
 local_goose_v2_cutover_model_test_SOURCES = \
 	local_goose_v2_cutover_model_test.cpp \
 	../src/LocalGooseV2CutoverModel.cpp \
+	../src/LocalGooseV2CutoverTransition.cpp \
 	../src/LocalGooseV2CutoverModel.hpp \
 	../src/LocalGooseV2BridgeProof.cpp \
 	../src/LocalGooseV2BridgeProof.hpp \
@@ -706,3 +708,9 @@ local_goose_v2_cutover_model_test_SOURCES = \
 	../src/Sha256.cpp \
 	../src/Sha256.hpp
 local_goose_v2_cutover_model_test_LDADD = $(GAUDERE_LIBS) $(JSON_LIBS) -lsqlite3
+
+# Pure source-only state transitions, independent of JSON/SQLite/provider.
+local_goose_v2_cutover_transition_matrix_test_SOURCES = \
+	local_goose_v2_cutover_transition_matrix_test.cpp \
+	../src/LocalGooseV2CutoverTransition.cpp \
+	../src/LocalGooseV2CutoverModel.hpp
