@@ -1,0 +1,37 @@
+# Draft only: M3 on host.gaudere.san AFTER Max's M1 wrapper and M2 source checks.
+# This image contains a TOOLCHAIN, not application code, state, SSH keys, or GPU.
+# Set a reviewed digest with --build-arg FEDORA_BASE_IMAGE=<image>@sha256:<digest>
+# before any qualified build. The Fedora 45 default is a design preview ONLY.
+ARG FEDORA_BASE_IMAGE=registry.fedoraproject.org/fedora:45
+FROM ${FEDORA_BASE_IMAGE}
+
+RUN dnf -y install \
+        autoconf \
+        automake \
+        bash \
+        binutils \
+        coreutils \
+        diffutils \
+        findutils \
+        gcc \
+        gcc-c++ \
+        git \
+        gzip \
+        json-devel \
+        libcurl-devel \
+        libtool \
+        make \
+        openssl-devel \
+        pkgconf-pkg-config \
+        python3 \
+        sqlite-devel \
+        tar \
+        util-linux \
+    && dnf clean all
+
+WORKDIR /workspace
+
+# No repository clone or build is performed by the image build.
+# The separate execution contract mounts reviewed source trees read-only and
+# gives the build its own ephemeral working directory with synthetic state.
+CMD ["/bin/bash"]
