@@ -8,6 +8,7 @@ change must be reviewed deliberately instead of silently broadening CI.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -16,6 +17,15 @@ import sys
 
 class PolicyError(ValueError):
     pass
+
+
+# Full byte-for-byte snapshots of BOTH already-reviewed source-only drafts.
+# The SHA gate prevents hidden YAML keys/jobs/steps from escaping the narrower
+# structural checks. Any change requires an explicit source-review update.
+REVIEWED_WORKFLOW_SHA256 = {
+    "core": "28cb25b4da5db64e0e80cba66d151587a5fa9b72116dfd4144292beeb8052374",
+    "agent": "c6a530bbc575916d0cf3db8ad71877b2e41fbd033c18bd50215874450a3c0a85",
+}
 
 
 def read(path: Path) -> str:
@@ -50,7 +60,11 @@ def section(lines: list[str], start: str, end: str) -> list[str]:
 
 
 def check(name: str, path: Path) -> dict:
-    lines = noncomment_lines(read(path))
+    raw = read(path)
+    observed_digest = hashlib.sha256(raw.encode("utf-8")).hexdigest()
+    if observed_digest != REVIEWED_WORKFLOW_SHA256.get(name):
+        raise PolicyError("workflow bytes differ from explicitly reviewed snapshot")
+    lines = noncomment_lines(raw)
     top_level = [line.split(":", 1)[0] for line in lines
                  if not line.startswith(" ") and ":" in line]
     if top_level != ["name", "on", "jobs"]:
@@ -92,7 +106,8 @@ def check(name: str, path: Path) -> dict:
     return {
         "repository": name,
         "workflow": path.name,
-        "main_only_policy": "PASS_STATIC_GRAMMAR_ONLY",
+        "reviewed_workflow_sha256": observed_digest,
+        "main_only_policy": "PASS_STATIC_GRAMMAR_AND_EXACT_DIGEST_ONLY",
         "runner_label_declared": "gaudere-fedora45",
         "runner_label_verified": False,
         "container_image_reference": "registry.fedoraproject.org/fedora:45",

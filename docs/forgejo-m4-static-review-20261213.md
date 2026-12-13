@@ -42,8 +42,15 @@ comptes ou accès CI, **autorisation opérateur** selon gouvernance du projet.
 `scripts/m4-forgejo-static-policy.py` est un détecteur conservateur
 conçu pour la grammaire exacte des deux versions revues, PAS un parseur YAML complet.
 Il refuse les changements de trigger, garde, label, action et image sans revue,
-et retourne `SOURCE_POLICY_PASS_ACTIVATION_BLOCKED` même si le contrôle
-statique passe. Aucune commande réseau, aucun token, aucun appel Git, Podman
+mais aussi **tout changement d'octets** des deux workflows signés par les
+empreintes SHA256 de cette revue (Core `28cb25b4da5db64e0e80cba66d151587a5fa9b72116dfd4144292beeb8052374`,
+Agent `c6a530bbc575916d0cf3db8ad71877b2e41fbd033c18bd50215874450a3c0a85`).
+Cela évite qu'un nouveau job ou une commande shell non examinée échappe au
+contrôle de grammaire restreinte. Toute évolution des YAML devra être soumise
+à une **nouvelle revue** avant d'actualiser ces empreintes ; leur présence
+ne signe pas cryptographiquement un commit Forgejo. Les 20 tests négatifs
+sont synthétiques ; le contrôle retourne toujours
+`SOURCE_POLICY_PASS_ACTIVATION_BLOCKED` même lorsque la source est conforme. Aucune commande réseau, aucun token, aucun appel Git, Podman
 ou Forgejo.
 
 Exemple depuis la copie complète, **sans déclencher de CI** :

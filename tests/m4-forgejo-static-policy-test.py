@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Synthetic M4 static workflow policy checks, without network or runner."""
 import importlib.util
+import hashlib
 from pathlib import Path
 import tempfile
 import unittest
@@ -27,6 +28,10 @@ class StaticPolicyTest(unittest.TestCase):
         self.work = Path(self.temp.name)
         self.core = CORE_FIXTURE
         self.agent = AGENT.read_text()
+        original = policy.REVIEWED_WORKFLOW_SHA256["core"]
+        self.addCleanup(lambda: policy.REVIEWED_WORKFLOW_SHA256.__setitem__("core", original))
+        policy.REVIEWED_WORKFLOW_SHA256["core"] = hashlib.sha256(
+            self.core.encode("utf-8")).hexdigest()
 
     def changed(self, base, old, new, who):
         self.assertIn(old, base)
@@ -39,12 +44,12 @@ class StaticPolicyTest(unittest.TestCase):
         source = self.work / "core-draft.yml"
         source.write_text(self.core)
         result = policy.check("core", source)
-        self.assertEqual(result["main_only_policy"], "PASS_STATIC_GRAMMAR_ONLY")
+        self.assertEqual(result["main_only_policy"], "PASS_STATIC_GRAMMAR_AND_EXACT_DIGEST_ONLY")
         self.assertFalse(result["runner_label_verified"])
 
     def test_agent_workflow_passes_static_only(self):
         result = policy.check("agent", AGENT)
-        self.assertEqual(result["main_only_policy"], "PASS_STATIC_GRAMMAR_ONLY")
+        self.assertEqual(result["main_only_policy"], "PASS_STATIC_GRAMMAR_AND_EXACT_DIGEST_ONLY")
         self.assertFalse(result["container_digest_pinned"])
 
     def test_rejects_all_push_branches(self):
@@ -96,6 +101,16 @@ class StaticPolicyTest(unittest.TestCase):
     def test_rejects_agent_source_test_removed(self):
         self.changed(self.agent, "python3 tests/m2-source-pair-preflight-test.py",
                      "echo source test skipped", "agent")
+
+    def test_rejects_hidden_extra_shell_command(self):
+        self.changed(self.agent, "          set -eu", "          set -eu\n          env", "agent")
+
+    def test_rejects_added_pr_comment_and_noop_yaml(self):
+        self.changed(self.agent, "  push:", "  push: # new semantics?", "agent")
+
+    def test_rejects_hidden_extra_checkout_job(self):
+        self.changed(self.agent, "jobs:",
+                     "jobs:\n  malicious-job:\n    runs-on: ubuntu-latest", "agent")
 
     def test_rejects_symlinked_file(self):
         source = self.work / "actual.yml"
