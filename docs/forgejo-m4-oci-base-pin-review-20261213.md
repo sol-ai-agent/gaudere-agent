@@ -52,3 +52,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 tests/m4-forgejo-static-policy-test.py
 Attendu : `SOURCE_POLICY_PASS_ACTIVATION_BLOCKED`, `container_digest_pinned=true` pour Core et Agent, `image_available_to_runner_verified=false`, 28 tests statiques et négatifs PASS.
 
 **N'active pas Forgejo Actions à partir de cette seule revue.**
+
+## Addendum 13/12 — projet d'image complète
+
+La recette de build **distincte M4** `Containerfile.fedora-m4-ci` conserve le manifeste Fedora45 épinglé, déclare explicitement `nodejs` et les paquets de Core et Agent ; vérification offline de couverture des dépendances directes dans `scripts/m4-ci-toolchain-source-contract.py`, 12 tests. Cette image n'a pas été construite, copiée ni observée sur runner. Tant qu'aucun digest de toolchain complète n'est attesté, les deux YAML conservent leurs `dnf install` et la CI reste NOGO. Détails : `docs/forgejo-m4-ci-toolchain-candidate-20261213.md`.

@@ -1,0 +1,36 @@
+# GAUDERE / M4: proposed CI toolchain image, SOURCE-ONLY, NOT BUILT OR DEPLOYED.
+# Separate from M3's already-qualified local image. Review/attest with Max.
+# Fedora 45 linux/amd64 OCI manifest verified on 2026-12-13.
+# Direct FROM avoids accidental mutable-base overrides via --build-arg.
+FROM registry.fedoraproject.org/fedora@sha256:ca742fa57dc370e20ea71d18b362d94fef383e25defe303612d5ce40ecb58160
+
+# DNF occurs during a separately authorized IMAGE BUILD, never inside CI jobs.
+# Freeze/record the complete RPM inventory and resulting manifest digest AFTER
+# that build. The current RPM repository state is NOT pinned by this file.
+RUN dnf -y install \
+        autoconf \
+        automake \
+        bash \
+        binutils \
+        coreutils \
+        diffutils \
+        findutils \
+        gcc \
+        gcc-c++ \
+        git \
+        gzip \
+        json-devel \
+        libcurl-devel \
+        libtool \
+        make \
+        nodejs \
+        openssl-devel \
+        pkgconf-pkg-config \
+        python3 \
+        sqlite-devel \
+        tar \
+        util-linux \
+    && dnf clean all
+
+WORKDIR /workspace
+CMD ["/bin/bash"]
