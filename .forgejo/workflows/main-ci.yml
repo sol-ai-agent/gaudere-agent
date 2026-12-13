@@ -21,8 +21,10 @@ jobs:
           set -eu
           dnf -y install binutils gcc gcc-c++ git nodejs python3
 
+      # Commit observed at upstream refs/tags/v6 on 2026-12-13.
+      # Fixed commit: never silently update a mutable release tag.
       - name: Checkout Agent commit without persistent credentials
-        uses: https://data.forgejo.org/actions/checkout@v6
+        uses: https://data.forgejo.org/actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
 

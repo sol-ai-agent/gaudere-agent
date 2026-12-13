@@ -46,11 +46,15 @@ class StaticPolicyTest(unittest.TestCase):
         result = policy.check("core", source)
         self.assertEqual(result["main_only_policy"], "PASS_STATIC_GRAMMAR_AND_EXACT_DIGEST_ONLY")
         self.assertFalse(result["runner_label_verified"])
+        self.assertTrue(result["checkout_action_commit_pinned"])
 
     def test_agent_workflow_passes_static_only(self):
         result = policy.check("agent", AGENT)
         self.assertEqual(result["main_only_policy"], "PASS_STATIC_GRAMMAR_AND_EXACT_DIGEST_ONLY")
         self.assertFalse(result["container_digest_pinned"])
+        self.assertTrue(result["checkout_action_commit_pinned"])
+        self.assertTrue(result["checkout_action"].endswith(
+            "@d23441a48e516b6c34aea4fa41551a30e30af803"))
 
     def test_rejects_all_push_branches(self):
         self.changed(self.agent, "      - main", "      - '*'", "agent")
@@ -76,8 +80,24 @@ class StaticPolicyTest(unittest.TestCase):
         self.changed(self.core, "jobs:\n", "jobs:\n  privileged-extra:\n", "core")
 
     def test_rejects_changed_checkout(self):
-        self.changed(self.agent, "actions/checkout@v6",
+        self.changed(self.agent, "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
                      "actions/checkout@main", "agent")
+
+    def test_rejects_checkout_tag_reintroduced(self):
+        self.changed(self.agent, "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+                     "actions/checkout@v6", "agent")
+
+    def test_rejects_tampered_checkout_sha(self):
+        self.changed(self.agent, "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+                     "actions/checkout@023441a48e516b6c34aea4fa41551a30e30af803", "agent")
+
+    def test_rejects_core_checkout_tag_reintroduced(self):
+        self.changed(self.core, "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+                     "actions/checkout@v6", "core")
+
+    def test_rejects_core_mutated_checkout_commit(self):
+        self.changed(self.core, "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+                     "actions/checkout@023441a48e516b6c34aea4fa41551a30e30af803", "core")
 
     def test_rejects_persistent_credentials(self):
         self.changed(self.agent, "persist-credentials: false",

@@ -23,8 +23,8 @@ class PolicyError(ValueError):
 # The SHA gate prevents hidden YAML keys/jobs/steps from escaping the narrower
 # structural checks. Any change requires an explicit source-review update.
 REVIEWED_WORKFLOW_SHA256 = {
-    "core": "28cb25b4da5db64e0e80cba66d151587a5fa9b72116dfd4144292beeb8052374",
-    "agent": "c6a530bbc575916d0cf3db8ad71877b2e41fbd033c18bd50215874450a3c0a85",
+    "core": "ee4888144068716454087a663a8a11794f329aa03bfa8f4dfe2ce05a3c94445a",
+    "agent": "cd2b94334452f39e63dd65fb9660ce78a9b81dd86221d075c5fd36b6e4d60fdf",
 }
 
 
@@ -87,7 +87,8 @@ def check(name: str, path: Path) -> dict:
     if "          persist-credentials: false" not in lines:
         raise PolicyError(f"{name}: checkout may persist credentials")
     checkout = [line.strip() for line in lines if line.strip().startswith("uses:")]
-    if checkout != ["uses: https://data.forgejo.org/actions/checkout@v6"]:
+    reviewed_checkout = "https://data.forgejo.org/actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803"
+    if checkout != ["uses: " + reviewed_checkout]:
         raise PolicyError(f"{name}: checkout action changed without source review")
     if "      image: registry.fedoraproject.org/fedora:45" not in lines:
         raise PolicyError(f"{name}: unreviewed image selection")
@@ -112,8 +113,8 @@ def check(name: str, path: Path) -> dict:
         "runner_label_verified": False,
         "container_image_reference": "registry.fedoraproject.org/fedora:45",
         "container_digest_pinned": False,
-        "checkout_action": "https://data.forgejo.org/actions/checkout@v6",
-        "checkout_action_commit_pinned": False,
+        "checkout_action": reviewed_checkout,
+        "checkout_action_commit_pinned": True,
         "dnf_repositories_frozen": False,
         "runtime_ci_executed": False
     }
