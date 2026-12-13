@@ -85,3 +85,7 @@ quand Max fournit le digest de toolchain réellement utilisable.
 
 **Aucune activation Actions, aucun push main, aucun ajout de secret, aucune
 intervention sur runner/production.**
+
+## Addendum 13/12 — digest OCI après le verrouillage de checkout
+
+Le tableau précédent décrit la première revue checkout-only. Une revue source-only ultérieure a épinglé également l'image de base Fedora45 amd64 sur les deux workflows, au digest `sha256:ca742fa57dc370e20ea71d18b362d94fef383e25defe303612d5ce40ecb58160`. Le runner et le résultat DNF demeurent non qualifiés. Voir `docs/forgejo-m4-oci-base-pin-review-20261213.md` pour les empreintes des YAML et les limites.

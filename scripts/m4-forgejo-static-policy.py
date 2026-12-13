@@ -23,8 +23,8 @@ class PolicyError(ValueError):
 # The SHA gate prevents hidden YAML keys/jobs/steps from escaping the narrower
 # structural checks. Any change requires an explicit source-review update.
 REVIEWED_WORKFLOW_SHA256 = {
-    "core": "ee4888144068716454087a663a8a11794f329aa03bfa8f4dfe2ce05a3c94445a",
-    "agent": "cd2b94334452f39e63dd65fb9660ce78a9b81dd86221d075c5fd36b6e4d60fdf",
+    "core": "96976935bda3b19757f7e166a5da0441e0f7708138431eed59eea68770330650",
+    "agent": "b79284726250ceb3073304d8d6daa5fba3a179bff035378a1bf2b9659e5f816d",
 }
 
 
@@ -90,8 +90,11 @@ def check(name: str, path: Path) -> dict:
     reviewed_checkout = "https://data.forgejo.org/actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803"
     if checkout != ["uses: " + reviewed_checkout]:
         raise PolicyError(f"{name}: checkout action changed without source review")
-    if "      image: registry.fedoraproject.org/fedora:45" not in lines:
-        raise PolicyError(f"{name}: unreviewed image selection")
+    reviewed_image = ("registry.fedoraproject.org/fedora@sha256:"
+                      "ca742fa57dc370e20ea71d18b362d94fef383e25defe303612d5ce40ecb58160")
+    if [line.strip() for line in lines if line.strip().startswith("image:")] != [
+            "image: " + reviewed_image]:
+        raise PolicyError(f"{name}: unreviewed or mutable container image selection")
     if any(re.search(r"\b(?:sudo|curl|wget|git push|podman|docker|deploy|publish|rsync|scp)\b",
                      line, re.I) for line in lines):
         raise PolicyError(f"{name}: forbidden high-impact workflow command")
@@ -111,8 +114,10 @@ def check(name: str, path: Path) -> dict:
         "main_only_policy": "PASS_STATIC_GRAMMAR_AND_EXACT_DIGEST_ONLY",
         "runner_label_declared": "gaudere-fedora45",
         "runner_label_verified": False,
-        "container_image_reference": "registry.fedoraproject.org/fedora:45",
-        "container_digest_pinned": False,
+        "container_image_reference": reviewed_image,
+        "container_digest_pinned": True,
+        "job_deps_frozen": False,
+        "image_available_to_runner_verified": False,
         "checkout_action": reviewed_checkout,
         "checkout_action_commit_pinned": True,
         "dnf_repositories_frozen": False,

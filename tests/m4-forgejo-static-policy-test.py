@@ -47,11 +47,14 @@ class StaticPolicyTest(unittest.TestCase):
         self.assertEqual(result["main_only_policy"], "PASS_STATIC_GRAMMAR_AND_EXACT_DIGEST_ONLY")
         self.assertFalse(result["runner_label_verified"])
         self.assertTrue(result["checkout_action_commit_pinned"])
+        self.assertTrue(result["container_digest_pinned"])
 
     def test_agent_workflow_passes_static_only(self):
         result = policy.check("agent", AGENT)
         self.assertEqual(result["main_only_policy"], "PASS_STATIC_GRAMMAR_AND_EXACT_DIGEST_ONLY")
-        self.assertFalse(result["container_digest_pinned"])
+        self.assertTrue(result["container_digest_pinned"])
+        self.assertFalse(result["job_deps_frozen"])
+        self.assertFalse(result["image_available_to_runner_verified"])
         self.assertTrue(result["checkout_action_commit_pinned"])
         self.assertTrue(result["checkout_action"].endswith(
             "@d23441a48e516b6c34aea4fa41551a30e30af803"))
@@ -98,6 +101,26 @@ class StaticPolicyTest(unittest.TestCase):
     def test_rejects_core_mutated_checkout_commit(self):
         self.changed(self.core, "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
                      "actions/checkout@023441a48e516b6c34aea4fa41551a30e30af803", "core")
+
+    def test_rejects_base_image_tag_in_agent(self):
+        self.changed(self.agent,
+                     "image: registry.fedoraproject.org/fedora@sha256:ca742fa57dc370e20ea71d18b362d94fef383e25defe303612d5ce40ecb58160",
+                     "image: registry.fedoraproject.org/fedora:45", "agent")
+
+    def test_rejects_base_image_tag_in_core(self):
+        self.changed(self.core,
+                     "image: registry.fedoraproject.org/fedora@sha256:ca742fa57dc370e20ea71d18b362d94fef383e25defe303612d5ce40ecb58160",
+                     "image: registry.fedoraproject.org/fedora:45", "core")
+
+    def test_rejects_wrong_image_digest_in_agent(self):
+        self.changed(self.agent,
+                     "fedora@sha256:ca742fa57dc370e20ea71d18b362d94fef383e25defe303612d5ce40ecb58160",
+                     "fedora@sha256:0a742fa57dc370e20ea71d18b362d94fef383e25defe303612d5ce40ecb58160", "agent")
+
+    def test_rejects_wrong_image_digest_in_core(self):
+        self.changed(self.core,
+                     "fedora@sha256:ca742fa57dc370e20ea71d18b362d94fef383e25defe303612d5ce40ecb58160",
+                     "fedora@sha256:0a742fa57dc370e20ea71d18b362d94fef383e25defe303612d5ce40ecb58160", "core")
 
     def test_rejects_persistent_credentials(self):
         self.changed(self.agent, "persist-credentials: false",

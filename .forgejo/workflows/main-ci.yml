@@ -13,8 +13,10 @@ jobs:
     if: forgejo.ref == 'refs/heads/main'
     runs-on: gaudere-fedora45
     timeout-minutes: 20
+    # Fedora 45 amd64 manifest digest checked locally and at registry (2026-12-13).
+    # Base pinned only: runtime DNF still unfrozen and runner not qualified.
     container:
-      image: registry.fedoraproject.org/fedora:45
+      image: registry.fedoraproject.org/fedora@sha256:ca742fa57dc370e20ea71d18b362d94fef383e25defe303612d5ce40ecb58160
     steps:
       - name: Install isolated Fedora preflight prerequisites
         run: |

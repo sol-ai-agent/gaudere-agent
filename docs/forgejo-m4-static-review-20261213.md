@@ -44,13 +44,14 @@ comptes ou accès CI, **autorisation opérateur** selon gouvernance du projet.
 conçu pour la grammaire exacte des deux versions revues, PAS un parseur YAML complet.
 Il refuse les changements de trigger, garde, label, action et image sans revue,
 mais aussi **tout changement d'octets** des deux workflows revus, actuellement
-les *candidats en branche* pinant checkout (Core `ee4888144068716454087a663a8a11794f329aa03bfa8f4dfe2ce05a3c94445a`,
-Agent `cd2b94334452f39e63dd65fb9660ce78a9b81dd86221d075c5fd36b6e4d60fdf`).
+les *candidats en branche* pinant checkout et l'image Fedora45 de base (Core `96976935bda3b19757f7e166a5da0441e0f7708138431eed59eea68770330650`,
+Agent `b79284726250ceb3073304d8d6daa5fba3a179bff035378a1bf2b9659e5f816d`).
+La revue intermédiaire checkout seul utilisait Core `ee4888144068716454087a663a8a11794f329aa03bfa8f4dfe2ce05a3c94445a` et Agent `cd2b94334452f39e63dd65fb9660ce78a9b81dd86221d075c5fd36b6e4d60fdf`.
 Les brouillons de la revue initiale avaient les empreintes historiques Core `28cb25b4da5db64e0e80cba66d151587a5fa9b72116dfd4144292beeb8052374` et Agent `c6a530bbc575916d0cf3db8ad71877b2e41fbd033c18bd50215874450a3c0a85`.
 Cela évite qu'un nouveau job ou une commande shell non examinée échappe au
 contrôle de grammaire restreinte. Toute évolution des YAML devra être soumise
 à une **nouvelle revue** avant d'actualiser ces empreintes ; leur présence
-ne signe pas cryptographiquement un commit Forgejo. Les **24 tests statiques et négatifs**
+ne signe pas cryptographiquement un commit Forgejo. Les **28 tests statiques et négatifs**
 sont synthétiques ; le contrôle retourne toujours
 `SOURCE_POLICY_PASS_ACTIVATION_BLOCKED` même lorsque la source est conforme. Aucune commande réseau, aucun token, aucun appel Git, Podman
 ou Forgejo.
@@ -80,3 +81,7 @@ un runner réel, `yaml` ni aucun secret.
 Depuis l'atelier connecté en lecture seule, `git ls-remote https://data.forgejo.org/actions/checkout.git refs/tags/v6` a renvoyé exactement `d23441a48e516b6c34aea4fa41551a30e30af803` (re-vérifié). Le même SHA40 remplace `@v6` pour les deux brouillons **en branches de revue seulement**, avec `persist-credentials: false` conservé.
 
 La politique est à nouveau scellée par deux SHA256 des fichiers YAML exacts. La vérification croisée des deux propositions renvoie `SOURCE_POLICY_PASS_ACTIVATION_BLOCKED`, `checkout_action_commit_pinned=true` pour Core et Agent, mais **ne valide aucun réseau, digest OCI, job isolé, secret, accès, paire de `main` ni GO**. Voir `docs/forgejo-m4-checkout-pin-review-20261213.md`.
+
+## Addendum 13/12 — image Fedora 45 épinglée sur les branches de revue
+
+Les deux propositions Core et Agent utilisent désormais une référence de manifeste Fedora45 amd64 : `registry.fedoraproject.org/fedora@sha256:ca742fa57dc370e20ea71d18b362d94fef383e25defe303612d5ce40ecb58160`. L'identité locale a été observée sur la VM, et le registre a renvoyé HTTP 200 avec un en-tête `Docker-Content-Digest` identique. Ce n'est **PAS** la toolchain complète utilisée en M3. DNF reste non figé, l'accès runner non attesté et CI NOGO. Détails et nouvelles empreintes dans `docs/forgejo-m4-oci-base-pin-review-20261213.md`.
