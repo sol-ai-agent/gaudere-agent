@@ -4,7 +4,8 @@
 
 ## État métier et ordre opérateur
 
-- **M2 est prioritaire et bloque la qualification de M3** jusqu'à validation de la paire des sources de référence. Branch Agent minimale M2 disponible : `sol/m2-release-candidate-20261213`, commit `c2fcbb124fe5985589370bb9a71a29c2e1fc8bd4`. Elle passe 10 tests et le prévol source-pair réel ; revue Max/choix d'intégration main encore en attente.
+- **M2 « paire candidate pour M3 » = TERMINÉE.** La paire Core `19eae2a...` / Agent `722aaa7...`, descendant des commits M2, a servi au build isolé M3. La branche minimale M2 Agent `sol/m2-release-candidate-20261213` (`c2fcbb1...`) passe ses 10 tests source, mais n'a pas elle-même produit les 64 tests M3.
+- **La promotion de la paire vers `main` relève du prérequis CI M4 distinct.** Agent `main` (`4bd5929...`) épingle toujours Core `1316cf68...`, différent de Core `main` (`19eae2a...`). Aucune intégration `main` n'est approuvée ni réalisée.
 - Les archives M3 historiques (Core 19eae2a / Agent 722aaa7) ont livré **64/64 tests PASS dans un OCI Fedora45 isolé** (rapport Max 60), mais ne prouvent ni runtime ABI, ni intégration des sources de référence, ni GO CI.
 - L'audit M4 Max du runner est **BLOQUÉ SUR ACCÈS AUTORISÉ** à runner.gaudere.san. Script root READ_ONLY `40.m4.runner.audit.readonly.sh` préparé, non exécuté sur la cible au 13/12. Label réel `gaudere-fedora45` non attesté.
 
@@ -27,7 +28,7 @@ du label, ou la bonne exécution d'une action de checkout.
 
 ## Bloqueurs M4 avant GO CI
 
-1. **M2 / M3** : validation de la paire source canonique et qualification M3 ; en attendant, aucune activation.
+1. **Paire des sources `main` pour M4** : intégrer/revoir l'Agent et son pin Core avant CI et attester les SHA distants Forgejo ; ce prérequis est distinct de M2 (candidat fermé) et du premier build isolé M3 (64/64 PASS). Voir `docs/forgejo-m4-main-source-gate-20261213.md`.
 2. **Runner Max** : exécutant autorisé pour le script40 root READ_ONLY sur VM runner ; attestation du vrai label, de la portée de l'enregistrement, de la capacité, de l'isolement Podman/rootless (absence de socket hôte exposé à jobs) et des tokens, sans divulguer secrets.
 3. **Provenance OCI** : le tag Fedora45 du YAML est mutable et n'est PAS l'image de build atelier pinée par digest `sha256:5b14b5229b4dc48a600f124ec72efb9056f50676e852bc993608df5507e72b32`. L'image locale host.gaudere.san n'existe pas automatiquement sur runner.gaudere.san. Choisir et attester image/digest effectivement accessibles au runner.
 4. **Dépendances externes** : `checkout@v6` est une référence de version pouvant évoluer ; qualifier le commit immuable de l'action et son origine. `dnf -y install` introduit réseau et versions RPM non figées ; une politique offline/reproductible ne peut pas se déduire du YAML actuel.

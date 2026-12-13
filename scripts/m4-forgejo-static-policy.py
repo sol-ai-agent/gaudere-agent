@@ -139,7 +139,7 @@ def main() -> int:
         "production_authorized": False,
         "runtime_ci_verified": False,
         "external_gates_required": [
-            "M2_M3_SIGNED_PROVENANCE_AND_ACCEPTANCE",
+            "M4_MAIN_SOURCES_PIN_MATCH_AND_FORGEJO_REMOTE_CHECK",
             "RUNNER_GAUDERE_FEDORA45_LABEL_AND_SCOPE_AUDIT",
             "ROOTLESS_CONTAINER_ISOLATION_AND_TOKEN_SCOPE_AUDIT",
             "IMMUTABLE_TOOLCHAIN_IMAGE_DIGEST_ON_RUNNER",
