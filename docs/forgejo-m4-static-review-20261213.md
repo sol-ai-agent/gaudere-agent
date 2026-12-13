@@ -1,0 +1,67 @@
+# GAUDERE — Sol / M4 : audit statique des workflows Forgejo (13/12/2026)
+
+**PÉRIMÈTRE : revue SOURCE-ONLY Core/Agent. Aucune CI activée, aucun runner exécuté, aucun push main.**
+
+## État métier et ordre opérateur
+
+- **M2 est prioritaire et bloque la qualification de M3** jusqu'à validation de la paire des sources de référence. Branch Agent minimale M2 disponible : `sol/m2-release-candidate-20261213`, commit `c2fcbb124fe5985589370bb9a71a29c2e1fc8bd4`. Elle passe 10 tests et le prévol source-pair réel ; revue Max/choix d'intégration main encore en attente.
+- Les archives M3 historiques (Core 19eae2a / Agent 722aaa7) ont livré **64/64 tests PASS dans un OCI Fedora45 isolé** (rapport Max 60), mais ne prouvent ni runtime ABI, ni intégration des sources de référence, ni GO CI.
+- L'audit M4 Max du runner est **BLOQUÉ SUR ACCÈS AUTORISÉ** à runner.gaudere.san. Script root READ_ONLY `40.m4.runner.audit.readonly.sh` préparé, non exécuté sur la cible au 13/12. Label réel `gaudere-fedora45` non attesté.
+
+## Résultat de la revue Sol (deux workflows sources)
+
+Les workflows actuels `gaudere/.forgejo/workflows/main-ci.yml` et
+`gaudere-agent/.forgejo/workflows/main-ci.yml` définissent tous les deux :
+
+- un déclencheur strict `on.push.branches=[main]`, sans PR, dispatch, tag ou schedule;
+- un garde de job `forgejo.ref == 'refs/heads/main'` et un test shell du même ref;
+- un seul job avec le label **proposé** `gaudere-fedora45`;
+- `https://data.forgejo.org/actions/checkout@v6` avec `persist-credentials: false`;
+- un conteneur `registry.fedoraproject.org/fedora:45` et installation RPM `dnf` à l'exécution;
+- des vérifications Core `make check` ou Agent Python M2 et ABI ; Agent **ne compile pas encore l'ensemble Core+Agent**.
+
+Revue statique : **règle d'intention main-only présente**. Ni le fichier,
+ni un contrôle textuel ne démontrent l'absence de toute autre source d'exécution sur le
+serveur Forgejo, l'isolation du runner, la suffisance des scopes, la présence réelle
+du label, ou la bonne exécution d'une action de checkout.
+
+## Bloqueurs M4 avant GO CI
+
+1. **M2 / M3** : validation de la paire source canonique et qualification M3 ; en attendant, aucune activation.
+2. **Runner Max** : exécutant autorisé pour le script40 root READ_ONLY sur VM runner ; attestation du vrai label, de la portée de l'enregistrement, de la capacité, de l'isolement Podman/rootless (absence de socket hôte exposé à jobs) et des tokens, sans divulguer secrets.
+3. **Provenance OCI** : le tag Fedora45 du YAML est mutable et n'est PAS l'image de build atelier pinée par digest `sha256:5b14b5229b4dc48a600f124ec72efb9056f50676e852bc993608df5507e72b32`. L'image locale host.gaudere.san n'existe pas automatiquement sur runner.gaudere.san. Choisir et attester image/digest effectivement accessibles au runner.
+4. **Dépendances externes** : `checkout@v6` est une référence de version pouvant évoluer ; qualifier le commit immuable de l'action et son origine. `dnf -y install` introduit réseau et versions RPM non figées ; une politique offline/reproductible ne peut pas se déduire du YAML actuel.
+5. **Job Agent** : le prototype actuel teste deux scripts Python, il ne réalise pas le build intégré Core+Agent. Cela nécessite un plan de paire source privé avec autorisation d'accès *lecture seule* approuvée ; jamais de clé en dépôt ou logs.
+6. **GO opérateur M4 distinct**, après prévol administrateur et recette : un push `main` doit déclencher seulement CI locale Forgejo ; branche/PR doivent rester sans job ; aucun déploiement Fedora/OVH ni GitHub Actions.
+
+Les points 2–6 demandent revue Max/Sol et, pour les secrets, permissions,
+comptes ou accès CI, **autorisation opérateur** selon gouvernance du projet.
+
+## Outil de preuve statique sans dépendance YAML
+
+`scripts/m4-forgejo-static-policy.py` est un détecteur conservateur
+conçu pour la grammaire exacte des deux versions revues, PAS un parseur YAML complet.
+Il refuse les changements de trigger, garde, label, action et image sans revue,
+et retourne `SOURCE_POLICY_PASS_ACTIVATION_BLOCKED` même si le contrôle
+statique passe. Aucune commande réseau, aucun token, aucun appel Git, Podman
+ou Forgejo.
+
+Exemple depuis la copie complète, **sans déclencher de CI** :
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python3 scripts/m4-forgejo-static-policy.py \
+  --core ../gaudere/.forgejo/workflows/main-ci.yml \
+  --agent .forgejo/workflows/main-ci.yml
+PYTHONDONTWRITEBYTECODE=1 python3 tests/m4-forgejo-static-policy-test.py
+```
+
+Les tests synthétiques du checker ne nécessitent pas l'accès au Core privé,
+un runner réel, `yaml` ni aucun secret.
+
+**Sources externes (documentation de la version prévue)** :
+- https://forgejo.org/docs/v15.0/user/actions/reference/
+- https://forgejo.org/docs/v15.0/admin/actions/
+- https://forgejo.org/docs/v15.0/admin/actions/security/
+
+**Décision Sol** : statuts `SOL-M4-WORKFLOW-REVIEW = source-only en cours` et
+`D-M4-CI-ACTIVE = NOGO` ; aucune modification des YAML de production à ce stade.
