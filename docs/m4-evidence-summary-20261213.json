@@ -1,0 +1,60 @@
+{
+  "schema": "gaudere.m4-evidence-summary.v1",
+  "as_of_date": "2026-12-13",
+  "checks": {
+    "m2_source_candidate": {
+      "owner": "Sol",
+      "state": "reported_pass",
+      "evidence_ref": "SOL-M2-GIT-PIN-20261213"
+    },
+    "m3_offline_core_agent_tests": {
+      "owner": "Max",
+      "state": "reported_pass",
+      "evidence_ref": "MAX60-F45-64OF64"
+    },
+    "main_core_agent_pair": {
+      "owner": "Sol",
+      "state": "reported_fail",
+      "evidence_ref": "SOL-M4-MAIN-PIN-NOGO"
+    },
+    "runner_process_nonroot": {
+      "owner": "Max",
+      "state": "reported_pass",
+      "evidence_ref": "MAX53-UID1001"
+    },
+    "runner_registration_and_labels": {
+      "owner": "Max",
+      "state": "unknown"
+    },
+    "runner_job_isolation": {
+      "owner": "Max",
+      "state": "unknown"
+    },
+    "job_podman_socket_inaccessible": {
+      "owner": "Max",
+      "state": "unknown"
+    },
+    "runner_token_and_secret_scope": {
+      "owner": "Max",
+      "state": "unknown"
+    },
+    "runner_image_immutable_and_available": {
+      "owner": "Max",
+      "state": "unknown"
+    },
+    "checkout_action_commit_pinned": {
+      "owner": "Sol",
+      "state": "reported_fail",
+      "evidence_ref": "SOL-M4-CHECKOUT-V6-MUTABLE"
+    },
+    "job_dependency_provenance": {
+      "owner": "Sol",
+      "state": "reported_fail",
+      "evidence_ref": "MAX63-DNF-MUTABLE"
+    },
+    "ci_operator_authorization": {
+      "owner": "Operator",
+      "state": "not_authorized"
+    }
+  }
+}
