@@ -45,8 +45,10 @@ check_PROGRAMS = \
 	wake_intent_adversarial_test \
 	wake_status_test \
 	work_controller_test
-TESTS = m4-integrated-pair-source-test.sh m4-ci-toolchain-source-contract-test.sh m4-evidence-readiness-test.sh m4-main-source-gate-test.sh m4-forgejo-static-policy-test.sh m3-offline-build-test.sh m2-source-snapshot-test.sh fedora-target-build-contract-test.sh m2-source-pair-preflight-test.sh fedora-runtime-abi-preflight-test.sh smoke.sh image_provenance_validator_test.sh schema_v4_provenance_integration_test.sh schema_v4_staged_deployment_test.sh $(check_PROGRAMS)
+TESTS = m4-agent-no-ci-gate-test.sh m4-integrated-pair-source-test.sh m4-ci-toolchain-source-contract-test.sh m4-evidence-readiness-test.sh m4-main-source-gate-test.sh m4-forgejo-static-policy-test.sh m3-offline-build-test.sh m2-source-snapshot-test.sh fedora-target-build-contract-test.sh m2-source-pair-preflight-test.sh fedora-runtime-abi-preflight-test.sh smoke.sh image_provenance_validator_test.sh schema_v4_provenance_integration_test.sh schema_v4_staged_deployment_test.sh $(check_PROGRAMS)
 EXTRA_DIST = \
+	m4-agent-no-ci-gate-test.py \
+	m4-agent-no-ci-gate-test.sh \
 	m4-integrated-pair-source-test.py \
 	m4-integrated-pair-source-test.sh \
 	m4-ci-toolchain-source-contract-test.py \
