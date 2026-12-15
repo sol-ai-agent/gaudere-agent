@@ -23,8 +23,8 @@ class PolicyError(ValueError):
 # The SHA gate prevents hidden YAML keys/jobs/steps from escaping the narrower
 # structural checks. Any change requires an explicit source-review update.
 REVIEWED_WORKFLOW_SHA256 = {
-    "core": "96976935bda3b19757f7e166a5da0441e0f7708138431eed59eea68770330650",
-    "agent": "b79284726250ceb3073304d8d6daa5fba3a179bff035378a1bf2b9659e5f816d",
+    "core": "f16b371db629c6b7e7059f4c2d19e5d2f994204b588e852cd5110a8752e24dfe",
+    "agent": "6e8f724f141cbbb2755a968ee583f2fd8c4a07723da1879de9050b86ddfeb864",
 }
 
 
@@ -82,7 +82,7 @@ def check(name: str, path: Path) -> dict:
     if [line for line in lines if line.lstrip().startswith("if:")] != [
             "    if: forgejo.ref == 'refs/heads/main'"]:
         raise PolicyError(f"{name}: exactly one explicit main branch job guard required")
-    if "    runs-on: gaudere-fedora45" not in lines:
+    if "    runs-on: gaudere-ci" not in lines:
         raise PolicyError(f"{name}: unreviewed runner label")
     if "          persist-credentials: false" not in lines:
         raise PolicyError(f"{name}: checkout may persist credentials")
@@ -112,7 +112,7 @@ def check(name: str, path: Path) -> dict:
         "workflow": path.name,
         "reviewed_workflow_sha256": observed_digest,
         "main_only_policy": "PASS_STATIC_GRAMMAR_AND_EXACT_DIGEST_ONLY",
-        "runner_label_declared": "gaudere-fedora45",
+        "runner_label_declared": "gaudere-ci",
         "runner_label_verified": False,
         "container_image_reference": reviewed_image,
         "container_digest_pinned": True,
@@ -146,7 +146,7 @@ def main() -> int:
         "runtime_ci_verified": False,
         "external_gates_required": [
             "M4_MAIN_SOURCES_PIN_MATCH_AND_FORGEJO_REMOTE_CHECK",
-            "RUNNER_GAUDERE_FEDORA45_LABEL_AND_SCOPE_AUDIT",
+            "RUNNER_GAUDERE_CI_LABEL_AND_SCOPE_AUDIT",
             "ROOTLESS_CONTAINER_ISOLATION_AND_TOKEN_SCOPE_AUDIT",
             "IMMUTABLE_TOOLCHAIN_IMAGE_DIGEST_ON_RUNNER",
             "CHECKOUT_ACTION_COMMIT_AND_OFFLINE_DEPENDENCIES_QUALIFIED",

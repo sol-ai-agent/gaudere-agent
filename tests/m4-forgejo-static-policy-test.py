@@ -72,8 +72,12 @@ class StaticPolicyTest(unittest.TestCase):
         self.changed(self.core, "  push:", "  schedule:\n    - cron: '0 0 * * *'\n  push:", "core")
 
     def test_rejects_unknown_runner_label(self):
-        self.changed(self.agent, "runs-on: gaudere-fedora45",
+        self.changed(self.agent, "runs-on: gaudere-ci",
                      "runs-on: ubuntu-latest", "agent")
+
+    def test_rejects_old_runner_label(self):
+        self.changed(self.agent, "runs-on: gaudere-ci",
+                     "runs-on: gaudere-fedora45", "agent")
 
     def test_rejects_deleted_ref_guard(self):
         self.changed(self.core, "if: forgejo.ref == 'refs/heads/main'",

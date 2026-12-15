@@ -11,7 +11,7 @@ on:
 jobs:
   source-preflight:
     if: forgejo.ref == 'refs/heads/main'
-    runs-on: gaudere-fedora45
+    runs-on: gaudere-ci
     timeout-minutes: 20
     # Fedora 45 amd64 manifest digest checked locally and at registry (2026-12-13).
     # Base pinned only: runtime DNF still unfrozen and runner not qualified.
